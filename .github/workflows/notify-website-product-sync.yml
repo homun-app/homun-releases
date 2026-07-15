@@ -1,0 +1,23 @@
+name: Notify website of published release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch product data synchronization
+        env:
+          GH_TOKEN: ${{ secrets.WEBSITE_PRODUCT_SYNC_TOKEN }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh api --method POST \
+            repos/homun-app/website/dispatches \
+            -f event_type=product-data-sync \
+            -f "client_payload[release_tag]=$RELEASE_TAG"
